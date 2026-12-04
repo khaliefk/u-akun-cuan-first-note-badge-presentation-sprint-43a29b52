@@ -2,8 +2,9 @@
 """Compose the FIRST NOTE badge presentation card (1024x1024).
 
 Reads passport-detail.png (a crop of the real SYMPHONY Detail Passport
-screenshot) and caption-font.ttf, then writes entry.png both to
-/output/entry.png (when /output exists) and ./entry.png.
+screenshot) and caption-font.ttf, then writes entry.png to
+/output/entry.png when /output exists (also trying ./entry.png on a
+best-effort basis), and to ./entry.png otherwise.
 Output is fully deterministic: no randomness, no timestamps.
 """
 
@@ -80,11 +81,15 @@ def main():
         width=BORDER_W,
     )
 
-    targets = [HERE / "entry.png"]
-    if Path("/output").is_dir():
-        targets.insert(0, Path("/output/entry.png"))
-    for target in targets:
-        canvas.save(target, format="PNG", optimize=True)
+    output_dir = Path("/output")
+    if output_dir.is_dir():
+        canvas.save(output_dir / "entry.png", format="PNG", optimize=True)
+        try:
+            canvas.save(HERE / "entry.png", format="PNG", optimize=True)
+        except OSError:
+            pass
+    else:
+        canvas.save(HERE / "entry.png", format="PNG", optimize=True)
 
 
 if __name__ == "__main__":
